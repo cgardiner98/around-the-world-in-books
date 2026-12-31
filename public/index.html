@@ -44,6 +44,7 @@ nav a.on{color:#2f6b4e;border-color:#2f6b4e}
 #map{width:100%;display:block}
 #map path{stroke:#fffaf0;stroke-width:.5;stroke-linejoin:round;cursor:pointer;transition:opacity .15s}
 #map path:hover{opacity:.75}
+.mk{stroke:#7a6c52;stroke-width:.7;vector-effect:non-scaling-stroke;cursor:pointer}
 #mapwrap{cursor:zoom-in}
 #ov-map{padding:0;align-items:stretch;background:rgba(42,33,24,.7)}
 .mapdlg{background:#fbf4e2;width:100%;display:flex;flex-direction:column;min-height:0}
@@ -489,10 +490,12 @@ function rNext(){
 
 /* ---------- map ---------- */
 let GJ=null;
+/* places too small for (or missing from) the map data are drawn as dots at their real position */
+const MK={AD:[1.52,42.5],AI:[-63.07,18.22],AG:[-61.8,17.1],AW:[-69.97,12.52],BH:[50.55,26.07],BB:[-59.55,13.19],CV:[-23.6,15.1],KM:[43.3,-11.9],CW:[-68.99,12.17],DM:[-61.37,15.41],FJ:[178,-17.7],GI:[-5.35,36.14],GD:[-61.68,12.12],GU:[144.79,13.44],VA:[12.45,41.9],HK:[114.17,22.32],KI:[173,1.9],LI:[9.55,47.14],MO:[113.54,22.2],MV:[73.5,3.2],MT:[14.4,35.9],MH:[171,7.1],MU:[57.55,-20.3],FM:[158.2,6.9],MC:[7.42,43.74],NR:[166.93,-.52],PW:[134.6,7.5],PS:[35.2,31.9],PR:[-66.5,18.2],KN:[-62.75,17.35],LC:[-60.98,13.9],VC:[-61.2,13.25],WS:[-172.1,-13.76],SM:[12.46,43.94],ST:[6.6,.24],SC:[55.45,-4.68],SG:[103.82,1.35],SB:[160,-9.6],PF:[-149.4,-17.65],TO:[-175.2,-21.2],TV:[179.2,-8.5],"GB-ENG":[-1.5,52.6],"GB-SCT":[-4.2,56.8],"GB-WLS":[-3.7,52.3],"GB-NIR":[-6.8,54.65]};
 function fillFor(id){const b=S.books[id];if(!b||!b.t)return"#e4dbc4";if(b.r==null)return"#cdbf9f";if(id===S.no1)return NO1;if(id===S.worst)return WORST;return ramp(b.r)}
-function paint(){document.querySelectorAll("#map path").forEach(p=>p.setAttribute("fill",fillFor(p.dataset.id)))}
+function paint(){document.querySelectorAll("#map path,#map .mk").forEach(p=>p.setAttribute("fill",fillFor(p.dataset.id)))}
 function rChips(){
- const list=mapIds.size?C.filter(c=>!mapIds.has(c.id)&&c.id!="GB"):[];
+ const list=mapIds.size?C.filter(c=>!mapIds.has(c.id)&&!DOTS.has(c.id)):[];
  $("chips").innerHTML=list.map(c=>{const r=isRead(S.books[c.id]);return `<button class="chip ${r?"r":""}" data-id="${c.id}">${esc(c.n)}</button>`}).join("")
 }
 async function initMap(){
@@ -503,16 +506,19 @@ async function initMap(){
   const pr=d3.geoNaturalEarth1().fitSize([960,500],g),pa=d3.geoPath(pr);
   const items=g.features.map(x=>{const p=x.properties,id=p.ISO_A2_EH&&p.ISO_A2_EH!="-99"?p.ISO_A2_EH:p.ISO_A2;return{id,n:p.NAME,d:pa(x)}}).filter(x=>x.id&&x.id!="-99"&&x.d);
   items.forEach(x=>{if(CM[x.id])mapIds.add(x.id)});
-  $("map").innerHTML=items.map(x=>`<path d="${x.d}" data-id="${x.id}" fill="#e4dbc4"><title>${esc(CM[x.id]?CM[x.id].n:x.n)}</title></path>`).join("");
+  const dots=Object.keys(MK).filter(id=>CM[id]&&!mapIds.has(id)).map(id=>{const q=pr(MK[id]);return q?`<circle class="mk" data-id="${id}" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3" fill="#e4dbc4"><title>${esc(CM[id].n)}</title></circle>`:""}).join("");
+  $("map").innerHTML=items.map(x=>`<path d="${x.d}" data-id="${x.id}" fill="#e4dbc4"><title>${esc(CM[x.id]?CM[x.id].n:x.n)}</title></path>`).join("")+dots;
+  Object.keys(MK).forEach(id=>{if(CM[id]&&!mapIds.has(id))DOTS.add(id)});
   paint();rChips();if(curPage()=="wrapped")rWrap()
  }catch{$("map").outerHTML=`<p class="muted" style="padding:20px">The map couldn't load. The country buttons below still work.</p>`;rChips()}
 }
+const DOTS=new Set();
 let ZM=null,ZG=null;
 function openMap(){
  if(!$("map").querySelector("path"))return;
  const sv=$("map2");sv.innerHTML=`<g id="mapg">${$("map").innerHTML}</g>`;ZG=d3.select("#mapg");rChips();
  $("ov-map").classList.add("show");document.body.style.overflow="hidden";
- ZM=d3.zoom().scaleExtent([1,60]).on("zoom",e=>ZG.attr("transform",e.transform));
+ ZM=d3.zoom().scaleExtent([1,60]).on("zoom",e=>{ZG.attr("transform",e.transform);ZG.selectAll(".mk").attr("r",Math.max(2,4.2/Math.sqrt(e.transform.k)))});
  d3.select(sv).call(ZM).on("dblclick.zoom",null).call(ZM.transform,d3.zoomIdentity)
 }
 function closeMap(){$("ov-map").classList.remove("show");document.body.style.overflow="";hidePop()}
@@ -521,7 +527,7 @@ $("mz-x").onclick=closeMap;
 $("mz-in").onclick=()=>d3.select("#map2").transition().duration(200).call(ZM.scaleBy,1.8);
 $("mz-out").onclick=()=>d3.select("#map2").transition().duration(200).call(ZM.scaleBy,1/1.8);
 $("mz-reset").onclick=()=>d3.select("#map2").transition().duration(250).call(ZM.transform,d3.zoomIdentity);
-$("map2").addEventListener("click",e=>{const p=e.target.closest("path");if(p&&CM[p.dataset.id])showPop(p.dataset.id,e.clientX,e.clientY);else hidePop()});
+$("map2").addEventListener("click",e=>{const p=e.target.closest("[data-id]");if(p&&CM[p.dataset.id])showPop(p.dataset.id,e.clientX,e.clientY);else hidePop()});
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const r=b.getBoundingClientRect();showPop(b.dataset.id,r.left,r.bottom);e.stopPropagation()});
 function showPop(id,x,y){
  const c=CM[id],b=S.books[id],p=$("pop");
