@@ -44,6 +44,18 @@ nav a.on{color:#2f6b4e;border-color:#2f6b4e}
 #map{width:100%;display:block}
 #map path{stroke:#fffaf0;stroke-width:.5;stroke-linejoin:round;cursor:pointer;transition:opacity .15s}
 #map path:hover{opacity:.75}
+#mapwrap{cursor:zoom-in}
+#ov-map{padding:0;align-items:stretch;background:rgba(42,33,24,.7)}
+.mapdlg{background:#fbf4e2;width:100%;display:flex;flex-direction:column;min-height:0}
+.maptools{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1.5px solid #2a2118;flex-wrap:wrap}
+.maptools .btn{min-height:40px;padding:8px 14px}
+.maphint{flex:1 0 100%;order:5;font-size:12px}#mz-x{order:-1}
+#mapbig{flex:1;min-height:0;display:flex;touch-action:none}
+#map2{width:100%;height:100%;display:block;cursor:grab}
+#map2 path{stroke:#fffaf0;stroke-width:.6;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
+#ov-map .chips{padding:8px 12px;justify-content:flex-start;max-width:none;border-top:1px solid #dccfb2;max-height:92px;overflow:auto}
+#ov-map .chips:empty{display:none}
+#ov-map .chips::before{content:"Not drawn on the map:";font-size:12px;color:#6e5f4b;align-self:center;margin-right:4px}
 .legendrow{padding:0 24px 20px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
 .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px;color:#6e5f4b}
 .legend span{display:flex;align-items:center;gap:6px}
@@ -67,7 +79,7 @@ details.tier[open] summary::after{transform:rotate(90deg)}
 .bl{padding:8px 0 8px 36px;border-top:1px dashed #e7dcc2}
 .bl b{font-size:14px}
 .tg{font-size:10px;font-weight:700;border-radius:3px;padding:2px 6px;margin-left:6px;vertical-align:1px}
-.tg1{background:#e0a526;color:#2a2118}.tg2{background:#8c2f1f;color:#fffaf0}
+.tg1{background:#2a6fdb;color:#fff}.tg2{background:#8c2f1f;color:#fffaf0}
 .hist{display:flex;align-items:flex-end;gap:8px;margin-top:26px}
 .hist>div{max-width:84px;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
 .hist b{width:100%;min-height:3px;border-radius:3px 3px 0 0;display:block}
@@ -106,7 +118,7 @@ table.dt{border-collapse:collapse;width:100%;font-size:14px}
 .cell option{background:#fffaf0}
 .flag{width:24px;height:16px;border-radius:2px;object-fit:cover;vertical-align:middle;margin-right:10px;background:#e4dbc4}
 .st{color:#b8730e;letter-spacing:1px;white-space:nowrap}
-#pop{position:fixed;z-index:30;width:272px;background:#fffaf0;border:1.5px solid #2a2118;border-radius:4px;padding:16px;box-shadow:5px 5px 0 #2a2118;display:none}
+#pop{position:fixed;z-index:60;width:272px;background:#fffaf0;border:1.5px solid #2a2118;border-radius:4px;padding:16px;box-shadow:5px 5px 0 #2a2118;display:none}
 .ov{position:fixed;inset:0;background:rgba(42,33,24,.55);z-index:40;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 14px}
 .ov.show{display:flex}
 .dlg{background:#fffaf0;border:1.5px solid #2a2118;border-radius:6px;box-shadow:6px 6px 0 #2a2118;padding:22px;width:100%;max-width:520px;margin:auto}
@@ -158,14 +170,14 @@ table.dt{border-collapse:collapse;width:100%;font-size:14px}
    <div class="herohead"><div class="s2 h" style="font-size:22px;font-weight:600">Countries read</div><div style="display:flex;align-items:baseline;gap:10px;margin-top:8px"><span id="h-n" class="h big">0</span><span id="h-of" style="font-size:18px;color:#4a3f2f"></span></div></div>
    <div id="mapwrap"><svg id="map" viewBox="0 0 960 500" role="img" aria-label="World map of countries read, shaded by rating"></svg></div>
    <div class="legendrow">
-    <div class="legend"><span>1<i style="width:110px;height:8px;border-radius:99px;background:linear-gradient(90deg,#b3382c,#d9582f,#e8903a,#a9b447,#2f7d4f);display:inline-block"></i>5 stars</span><span><i class="sw" style="background:#e4dbc4;border:1px solid #cdbf9f"></i>Unread</span><span><i class="sw" style="background:#ffd21f;border:1px solid #2a2118"></i>No.1 read</span><span><i class="sw" style="background:#4a0f0d"></i>Worst read</span></div>
-    <div class="chips" id="chips"></div>
+    <div class="legend"><span>1<i style="width:110px;height:8px;border-radius:99px;background:linear-gradient(90deg,#b3382c,#d9582f,#e8903a,#a9b447,#2f7d4f);display:inline-block"></i>5 stars</span><span><i class="sw" style="background:#e4dbc4;border:1px solid #cdbf9f"></i>Unread</span><span><i class="sw" style="background:#2a6fdb"></i>No.1 read</span><span><i class="sw" style="background:#15120e"></i>Worst read</span></div>
+    <div class="muted" style="font-size:12px">Tap the map to open it and zoom in</div>
    </div>
   </div>
   <div class="col" style="flex:1 1 320px">
    <div class="card" id="sched" style="flex:1 1 auto"></div>
    <div class="row" style="gap:20px">
-    <div class="card" id="c-no1" style="flex:1 1 150px;border-color:#b8730e;background:#fbf1d0"></div>
+    <div class="card" id="c-no1" style="flex:1 1 150px;border-color:#2a6fdb;background:#e4edfb"></div>
     <div class="card" id="c-worst" style="flex:1 1 150px;border-color:#c49a8d;background:#f6e6df"></div>
    </div>
   </div>
@@ -182,6 +194,7 @@ table.dt{border-collapse:collapse;width:100%;font-size:14px}
   <div class="col" style="flex:3 1 560px"><div class="card" id="achc"></div><div class="card strip" id="wstrip"></div></div>
   <div class="col" style="flex:2 1 380px"><div class="card" id="next"></div></div>
  </div>
+ <div class="card" id="endcard" style="display:none"></div>
 </section>
 
 <!-- DATA -->
@@ -216,6 +229,11 @@ table.dt{border-collapse:collapse;width:100%;font-size:14px}
 
 </div></div>
 
+<div class="ov" id="ov-map"><div class="mapdlg">
+ <div class="maptools"><button class="btn line" id="mz-in" aria-label="Zoom in">+</button><button class="btn line" id="mz-out" aria-label="Zoom out">−</button><button class="btn line" id="mz-reset">Reset</button><span class="muted maphint">Pinch or scroll to zoom, drag to move, tap a country</span><button class="btn" id="mz-x" aria-label="Close map">Close</button></div>
+ <div id="mapbig"><svg id="map2" viewBox="0 0 960 500" role="img" aria-label="Zoomable world map"></svg></div>
+ <div class="chips" id="chips"></div>
+</div></div>
 <div id="pop"></div>
 <div id="toast" role="status"></div>
 
@@ -287,7 +305,7 @@ const f1=n=>(Math.round(n*10)/10).toFixed(1);
 const pl=(n,w)=>n+" "+w+(n==1?"":"s");
 const ddiff=(a,b)=>Math.round((pd(b)-pd(a))/DAY);
 const ramp=d3.scaleLinear().domain([1,2,3,4,5]).range(["#b3382c","#d9582f","#e8903a","#a9b447","#2f7d4f"]).clamp(true);
-const NO1="#ffd21f",WORST="#4a0f0d";
+const NO1="#2a6fdb",WORST="#15120e";
 const GOLD="#2f6b4e";
 
 const isRead=b=>!!(b&&b.t&&b.r!=null);
@@ -347,7 +365,7 @@ function rSched(){
  const n=C.length,done=reads().length,endStr=S.end||DEF_END,k=calcSched(n,START,endStr,todayD(),done);
  const nx=queued()[0];
  let chip,col="#2f6b4e",bg="#d9e6d4",bd="#9bb59b",head,sub;
- if(!(k.total>0)){$("sched").innerHTML=`<div class="k">Schedule</div><p class="muted">Set an end date after ${fdt(START)}.</p>`+endEdit(endStr);bindEnd();return}
+ if(!(k.total>0)){$("sched").innerHTML=`<div class="k">Schedule</div><p class="muted">Set an end date after ${fdt(START)}.</p>`;rEnd(endStr);return}
  if(done>=n){chip="Complete";head="Done!";sub="Every country read"}
  else if(k.rb>=1){chip="Ahead";head="+"+pl(k.rb,"book");sub=pl(Math.abs(k.days),"day")+" ahead of schedule"}
  else if(k.rb<=-1){chip="Behind";col="#8c2f1f";bg="#f6e6df";bd="#c49a8d";head="−"+pl(-k.rb,"book");sub=pl(Math.abs(k.days),"day")+" behind schedule"}
@@ -360,16 +378,17 @@ function rSched(){
  <div style="position:relative;height:10px;border-radius:99px;background:#e7dcc2;margin-top:20px"><div style="position:absolute;left:0;top:0;bottom:0;width:${done/n*100}%;border-radius:99px;background:linear-gradient(90deg,#9bb59b,#2f6b4e)"></div><div style="position:absolute;left:${k.exp/n*100}%;top:-4px;bottom:-4px;width:2px;background:#2a2118"></div></div>
  <div class="muted" style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px"><span>You: ${pl(done,"book")}</span><span>Target today: ${Math.floor(k.exp)}</span></div>
  <div style="display:flex;gap:12px;margin-top:18px"><div style="flex:1 1 0;background:#fbf4e2;border:1px solid #dccfb2;border-radius:12px;padding:12px"><div class="k">Target pace</div><div class="h" style="font-size:20px;font-weight:600;margin-top:6px">${f1(k.dpb)} days</div><div class="muted" style="font-size:11px;margin-top:2px">per book</div></div><div style="flex:1 1 0;background:#fbf4e2;border:1px solid #dccfb2;border-radius:12px;padding:12px"><div class="k">Needed from now</div><div class="h" style="font-size:20px;font-weight:600;margin-top:6px">${need?f1(need)+" days":"–"}</div><div class="muted" style="font-size:11px;margin-top:2px">per book to finish by ${fdt(endStr)}</div></div></div>`+cur+endEdit(endStr);
- bindEnd()
+ rEnd(endStr)
 }
-const endEdit=e=>editing?`<div style="margin-top:16px"><label class="l" for="endd">Challenge end date</label><input id="endd" class="fld" type="date" value="${esc(e)}"></div>`:"";
+const endEdit=e=>editing?`<label class="l" for="endd">Challenge end date</label><input id="endd" class="fld" type="date" value="${esc(e)}" style="max-width:260px">`:"";
+function rEnd(e){const c=$("endcard");c.style.display=editing?"":"none";c.innerHTML=endEdit(e);bindEnd()}
 function bindEnd(){const i=$("endd");if(i)i.onchange=()=>{if(i.value){setPick("end",i.value);rSched()}}}
 
 /* ---------- dashboard pieces ---------- */
 function rHero(){const L=reads();$("subline").textContent="One book from every country, "+fdt(START)+" to "+fdt(S.end||DEF_END);$("vol").textContent=new Date().getFullYear();$("h-n").textContent=L.length;$("h-of").textContent="of "+C.length+" countries · "+f1(L.length/C.length*100)+"%"}
 function rPicks(){
  const cardOf=(id,kic,col,none)=>{const b=S.books[id];if(!b)return `<div class="k" style="color:${col}">${kic}</div><div class="muted" style="margin-top:10px;font-size:13px">${none}</div>`;return `<div class="k" style="color:${col}">${kic}</div><div class="h" style="font-size:17px;font-weight:600;margin-top:10px;line-height:1.25">${esc(b.t)}</div><div class="sub" style="font-size:12px;margin-top:6px">${esc(CM[id].n)}${b.r!=null?" · "+f1(b.r):""}</div>`};
- $("c-no1").innerHTML=cardOf(S.no1,"No.1 read","#8a5a06","Pick your favourite when you log a book.");
+ $("c-no1").innerHTML=cardOf(S.no1,"No.1 read","#1f5cc4","Pick your favourite when you log a book.");
  $("c-worst").innerHTML=cardOf(S.worst,"Worst read","#8c2f1f","Nothing picked yet.")
 }
 function rTiles(){
@@ -473,7 +492,7 @@ let GJ=null;
 function fillFor(id){const b=S.books[id];if(!b||!b.t)return"#e4dbc4";if(b.r==null)return"#cdbf9f";if(id===S.no1)return NO1;if(id===S.worst)return WORST;return ramp(b.r)}
 function paint(){document.querySelectorAll("#map path").forEach(p=>p.setAttribute("fill",fillFor(p.dataset.id)))}
 function rChips(){
- const list=mapIds.size?C.filter(c=>!mapIds.has(c.id)):[];
+ const list=mapIds.size?C.filter(c=>!mapIds.has(c.id)&&c.id!="GB"):[];
  $("chips").innerHTML=list.map(c=>{const r=isRead(S.books[c.id]);return `<button class="chip ${r?"r":""}" data-id="${c.id}">${esc(c.n)}</button>`}).join("")
 }
 async function initMap(){
@@ -488,7 +507,21 @@ async function initMap(){
   paint();rChips();if(curPage()=="wrapped")rWrap()
  }catch{$("map").outerHTML=`<p class="muted" style="padding:20px">The map couldn't load. The country buttons below still work.</p>`;rChips()}
 }
-$("mapwrap").addEventListener("click",e=>{const p=e.target.closest("path");if(p&&CM[p.dataset.id])showPop(p.dataset.id,e.clientX,e.clientY);else hidePop()});
+let ZM=null,ZG=null;
+function openMap(){
+ if(!$("map").querySelector("path"))return;
+ const sv=$("map2");sv.innerHTML=`<g id="mapg">${$("map").innerHTML}</g>`;ZG=d3.select("#mapg");rChips();
+ $("ov-map").classList.add("show");document.body.style.overflow="hidden";
+ ZM=d3.zoom().scaleExtent([1,60]).on("zoom",e=>ZG.attr("transform",e.transform));
+ d3.select(sv).call(ZM).on("dblclick.zoom",null).call(ZM.transform,d3.zoomIdentity)
+}
+function closeMap(){$("ov-map").classList.remove("show");document.body.style.overflow="";hidePop()}
+$("mapwrap").addEventListener("click",openMap);
+$("mz-x").onclick=closeMap;
+$("mz-in").onclick=()=>d3.select("#map2").transition().duration(200).call(ZM.scaleBy,1.8);
+$("mz-out").onclick=()=>d3.select("#map2").transition().duration(200).call(ZM.scaleBy,1/1.8);
+$("mz-reset").onclick=()=>d3.select("#map2").transition().duration(250).call(ZM.transform,d3.zoomIdentity);
+$("map2").addEventListener("click",e=>{const p=e.target.closest("path");if(p&&CM[p.dataset.id])showPop(p.dataset.id,e.clientX,e.clientY);else hidePop()});
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const r=b.getBoundingClientRect();showPop(b.dataset.id,r.left,r.bottom);e.stopPropagation()});
 function showPop(id,x,y){
  const c=CM[id],b=S.books[id],p=$("pop");
@@ -496,7 +529,7 @@ function showPop(id,x,y){
  if(b&&b.t){const meta=[b.pg?b.pg+" pages":"",b.py?"published "+b.py:"",b.sd?"started "+fdt(b.sd):"",b.fd?"finished "+fdt(b.fd):"",dur(b)?pl(dur(b),"day")+" to read":""].filter(Boolean).join(" · ");
   body=`<div class="h" style="font-size:19px;font-weight:600;margin-top:8px;line-height:1.2">${esc(b.t)}</div><div class="sub" style="font-size:13px;margin-top:4px">${esc(b.a)}${b.g?" · "+(b.g=="Other"?"Author":b.g+" author"):""}</div>`+
   (b.r!=null?`<div style="display:flex;align-items:center;gap:8px;margin-top:12px">${starsHTML(b.r,20)}<span class="h" style="font-weight:700">${f1(b.r)}</span></div>`:`<div class="muted" style="margin-top:12px;font-size:13px">To read</div>`)+
-  (meta?`<div class="muted" style="font-size:12px;margin-top:10px;line-height:1.5">${meta}</div>`:"")+(id===S.no1?`<div class="gold" style="font-size:12px;margin-top:8px;font-weight:600">No.1 read</div>`:id===S.worst?`<div style="color:#8c2f1f;font-size:12px;margin-top:8px;font-weight:600">Worst read</div>`:"")}
+  (meta?`<div class="muted" style="font-size:12px;margin-top:10px;line-height:1.5">${meta}</div>`:"")+(id===S.no1?`<div style="color:#1f5cc4;font-size:12px;margin-top:8px;font-weight:600">No.1 read</div>`:id===S.worst?`<div style="color:#8c2f1f;font-size:12px;margin-top:8px;font-weight:600">Worst read</div>`:"")}
  else body=`<div class="h" style="font-size:18px;font-weight:600;margin-top:8px">Not read yet</div>`;
  p.innerHTML=`<div class="k" style="color:${GOLD}">${esc(c.n)} · ${CONT[c.k]}</div>`+body+(editing?`<button class="btn line" id="pop-e" style="margin-top:14px;min-height:36px;padding:8px 14px">${b&&b.t?"Edit":"Add a book"}</button>`:"");
  p.style.display="block";
@@ -504,8 +537,8 @@ function showPop(id,x,y){
  if(editing)$("pop-e").onclick=()=>{hidePop();openEditor(id)}
 }
 function hidePop(){$("pop").style.display="none"}
-document.addEventListener("click",e=>{if(!e.target.closest("#pop,#mapwrap,.chip"))hidePop()});
-document.addEventListener("keydown",e=>{if(e.key=="Escape"){hidePop();$("ov-pw").classList.remove("show");closeEditor()}});
+document.addEventListener("click",e=>{if(!e.target.closest("#pop,#mapbig,.chip"))hidePop()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){closeMap();hidePop();$("ov-pw").classList.remove("show");closeEditor()}});
 
 /* ---------- data tab ---------- */
 function rData(){
