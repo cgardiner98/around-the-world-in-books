@@ -123,6 +123,7 @@ table.dt{border-collapse:collapse;width:100%;font-size:14px}
 .poster .ph{font:600 30px/1.1 Fraunces,Georgia,serif;letter-spacing:-.01em}
 .poster .pbig{font:600 120px/.95 Fraunces,Georgia,serif;letter-spacing:-.03em}
 .poster .plab{font:italic 400 17px/1.3 Fraunces,Georgia,serif;opacity:.9}
+.poster.tall{aspect-ratio:9/19;padding:26px 24px}.poster .pgrid.sm b{font-size:26px}.poster .pgrid.sm{gap:12px 14px}.poster svg.cont{width:100%;height:auto;display:block;margin-top:4px}
 .poster .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
 .poster .pgrid b{display:block;font:600 34px/1 Fraunces,Georgia,serif}
 .poster .pgrid span{font-size:12px;opacity:.85;display:block;margin-top:4px}
@@ -468,6 +469,7 @@ function rNext(){
 }
 
 /* ---------- map ---------- */
+let GJ=null;
 function fillFor(id){const b=S.books[id];if(!b||!b.t)return"#e4dbc4";if(b.r==null)return"#cdbf9f";if(id===S.no1)return NO1;if(id===S.worst)return WORST;return ramp(b.r)}
 function paint(){document.querySelectorAll("#map path").forEach(p=>p.setAttribute("fill",fillFor(p.dataset.id)))}
 function rChips(){
@@ -478,11 +480,12 @@ async function initMap(){
  try{
   const g=await(await fetch("https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_50m_admin_0_countries.geojson")).json();
   g.features=g.features.filter(x=>x.properties.ISO_A2_EH!="AQ"&&x.properties.ADMIN!="Antarctica");
+  GJ=g;
   const pr=d3.geoNaturalEarth1().fitSize([960,500],g),pa=d3.geoPath(pr);
   const items=g.features.map(x=>{const p=x.properties,id=p.ISO_A2_EH&&p.ISO_A2_EH!="-99"?p.ISO_A2_EH:p.ISO_A2;return{id,n:p.NAME,d:pa(x)}}).filter(x=>x.id&&x.id!="-99"&&x.d);
   items.forEach(x=>{if(CM[x.id])mapIds.add(x.id)});
   $("map").innerHTML=items.map(x=>`<path d="${x.d}" data-id="${x.id}" fill="#e4dbc4"><title>${esc(CM[x.id]?CM[x.id].n:x.n)}</title></path>`).join("");
-  paint();rChips()
+  paint();rChips();if(curPage()=="wrapped")rWrap()
  }catch{$("map").outerHTML=`<p class="muted" style="padding:20px">The map couldn't load. The country buttons below still work.</p>`;rChips()}
 }
 $("mapwrap").addEventListener("click",e=>{const p=e.target.closest("path");if(p&&CM[p.dataset.id])showPop(p.dataset.id,e.clientX,e.clientY);else hidePop()});
@@ -604,6 +607,28 @@ $("e-del").onclick=()=>{if(!E||!E.id)return;if(confirm("Remove the book for "+CM
 $("b-log").onclick=()=>openEditor("");
 
 /* ---------- wrapped ---------- */
+/* continent outline for Wrapped */
+const CBOX={F:[-26,60,-36,38],A:[25,190,-11,78],E:[-25,45,34,72],N:[-170,-50,7,84],S:[-82,-34,-56,13],O:[110,250,-50,15]};
+const CSVG={};
+function contSVG(k){
+ const name=CONT[k],fs=name.length>9?28:36;
+ const label=`<text x="160" y="125" text-anchor="middle" style="font:600 ${fs}px Fraunces,Georgia,serif;fill:#fffaf0;stroke:#2f6b4e;stroke-width:7px;paint-order:stroke;stroke-linejoin:round">${esc(name)}</text>`;
+ if(!GJ)return `<svg viewBox="0 0 320 230" class="cont">${label}</svg>`;
+ if(CSVG[k])return CSVG[k];
+ const bx=CBOX[k],fid=x=>{const q=x.properties,i=q.ISO_A2_EH&&q.ISO_A2_EH!="-99"?q.ISO_A2_EH:q.ISO_A2;return i==="GB"?"GB-ENG":i};
+ const inBox=pg=>{const c=d3.geoCentroid({type:"Polygon",coordinates:pg});let lo=c[0];if(lo<0&&bx[1]>180)lo+=360;if(k=="N"&&c[0]<-140&&c[1]<30)return false;return lo>=bx[0]&&lo<=bx[1]&&c[1]>=bx[2]&&c[1]<=bx[3]};
+ const core=[],extra=[];
+ GJ.features.forEach(x=>{const id=fid(x),c=CM[id];if(!c||c.k!==k)return;
+  const gm=x.geometry,pgs=gm.type=="Polygon"?[gm.coordinates]:gm.coordinates;
+  if(id=="RU"){extra.push({type:"Feature",geometry:gm});return}
+  const keep=pgs.filter(inBox);if(keep.length)core.push({type:"Feature",geometry:{type:"MultiPolygon",coordinates:keep}})});
+ if(!core.length)return `<svg viewBox="0 0 320 230" class="cont">${label}</svg>`;
+ const fc={type:"FeatureCollection",features:core},ce=d3.geoCentroid(fc);
+ const pr=d3.geoNaturalEarth1().rotate([-ce[0],0]).fitExtent([[10,10],[310,220]],fc).clipExtent([[0,0],[320,230]]);
+ const pa=d3.geoPath(pr),paths=[...core,...extra].map(f=>pa(f)).filter(Boolean).map(d=>`<path d="${d}"/>`).join("");
+ return CSVG[k]=`<svg viewBox="0 0 320 230" class="cont"><g fill="rgba(255,250,240,.14)" stroke="#fffaf0" stroke-width="1.6" stroke-linejoin="round">${paths}</g>${label}</svg>`
+}
+
 function rWrap(){
  const ys=new Set([new Date().getFullYear()]);reads().forEach(x=>ys.add(yearOf(x.b)));const Y=[...ys].sort((a,b)=>b-a);
  const sel=$("w-y");if(sel.dataset.n!=Y.join()){sel.innerHTML=Y.map(y=>`<option>${y}</option>`).join("");sel.dataset.n=Y.join()}
@@ -617,10 +642,8 @@ function rWrap(){
  const g={Female:0,Male:0,Other:0};L.forEach(x=>{if(g[x.b.g]!=null)g[x.b.g]++});const gt=g.Female+g.Male+g.Other;
  const mo={};L.filter(x=>x.b.fd).forEach(x=>{const m=pd(x.b.fd).getMonth();mo[m]=(mo[m]||0)+1});const bm=Object.entries(mo).sort((a,b)=>b[1]-a[1])[0];
  const line=(k,v)=>`<div class="pl"><div class="pk">${k}</div><div class="v">${v}</div></div>`;
- const p1=`<div class="poster p-forest"><div class="pk">${y} in books</div><div><div class="pbig">${st.n}</div><div class="plab">${st.n==1?"country, one book":"countries, one book each"}</div></div><div class="pgrid"><div><b>${st.pgN?nf(st.pages):"–"}</b><span>pages read</span></div><div><b>${f1(st.avg)}</b><span>average rating</span></div><div><b>${st.duN?f1(st.dpb):"–"}</b><span>days per book</span></div><div><b>${Object.keys(cc).length}</b><span>of 6 continents</span></div></div>${foot}</div>`;
- const p2=`<div class="poster p-paper"><div class="pk" style="color:#6e5f4b">Your top read</div><div><div class="pt" style="font-size:34px;-webkit-line-clamp:4">${esc(best.b.t)}</div><div class="ps" style="font-size:15px">${esc(best.b.a||"")}</div><div style="margin-top:16px;font:600 20px Fraunces,Georgia,serif;color:#2f6b4e">${esc(best.n)}</div><div style="margin-top:10px">${starsHTML(best.b.r,26)}</div></div><div>${line("Five-star reads",five)}${line("Toughest read",esc(worst.b.t)+" · "+f1(worst.b.r)+"★")}</div>${foot.replace("pfoot","pfoot")}</div>`;
- const split=gt?`<div style="display:flex;height:12px;border-radius:2px;overflow:hidden;margin-top:8px;background:rgba(255,250,240,.25)"><i style="width:${g.Female/gt*100}%;background:#fffaf0"></i><i style="width:${g.Male/gt*100}%;background:#e0a526"></i></div><div class="ps" style="margin-top:6px">${Math.round(g.Female/gt*100)}% women · ${Math.round(g.Male/gt*100)}% men${g.Other?" · "+Math.round(g.Other/gt*100)+"% other":""}</div>`:"";
- const p3=`<div class="poster p-terra"><div class="pk">Highlights</div><div><div class="pk">Most-read continent</div><div class="ph" style="font-size:40px;margin-top:6px">${CONT[topC[0]]}</div><div class="ps">${pl(topC[1],"book")}</div></div><div>${gt?`<div class="pk">Author split</div>${split}`:""}${pgs.length?line("Longest book",esc(pgs[0].b.t)+" · "+pgs[0].b.pg+" pages"):""}${ds.length?line("Fastest read",esc(ds[0].b.t)+" · "+pl(dur(ds[0].b),"day")):""}${bm?line("Busiest month",MON[bm[0]]+" · "+pl(bm[1],"book")):""}</div>${foot}</div>`;
+ const p1=`<div class="poster p-forest tall"><div class="pk">${y} in books</div><div><div class="pbig" style="font-size:92px">${st.n}</div><div class="plab">${st.n==1?"country, one book":"countries, one book each"}</div></div><div class="pgrid sm"><div><b>${st.pgN?nf(st.pages):"–"}</b><span>pages read</span></div><div><b>${f1(st.avg)}</b><span>average rating</span></div><div><b>${st.duN?f1(st.dpb):"–"}</b><span>days per book</span></div><div><b>${reads().length} of ${C.length}</b><span>countries read so far</span></div></div><div class="pl"><div class="pk">Your top read</div><div class="pt" style="font-size:24px;-webkit-line-clamp:2;margin-top:6px">${esc(best.b.t)}</div><div class="ps">${esc(best.b.a||"")} · ${esc(best.n)}</div><div style="margin-top:8px;filter:brightness(1.55) saturate(1.1)">${starsHTML(best.b.r,22)}</div></div><div class="pl"><div class="pk">Most-read continent · ${pl(topC[1],"book")}</div>${contSVG(topC[0])}</div>${foot}</div>`;
+ const p2="",p3="";
  $("w-cards").innerHTML=p1+p2+p3
 }
 $("w-y").onchange=rWrap;
