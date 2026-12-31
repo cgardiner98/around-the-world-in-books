@@ -52,7 +52,7 @@ async function load(env) {
 function clean(b) {
   const o = { t: str(b.t, 200), a: str(b.a, 200), g: ["Female", "Male", "Other"].includes(b.g) ? b.g : "" };
   if (!o.t) return null;
-  const r = num(b.r); o.r = r !== null && r >= 0.5 && r <= 5 ? Math.round(r * 2) / 2 : null;
+  const r = num(b.r); o.r = r !== null && r >= 1 && r <= 5 ? Math.round(r * 2) / 2 : null;
   const pg = num(b.pg); if (pg > 0 && pg < 20000) o.pg = Math.round(pg);
   const py = num(b.py); if (py > 0 && py < 2100) o.py = Math.round(py);
   for (const k of ["sd", "fd"]) if (/^\d{4}-\d{2}-\d{2}$/.test(b[k] || "")) o[k] = b[k];
